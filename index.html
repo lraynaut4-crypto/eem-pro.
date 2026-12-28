@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>EEM Pro — Coordination Bureau & Chantier</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --slate: #334155;
+      --orange: #d97706;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 70px; -webkit-font-smoothing: antialiased; }
+    header { background: var(--navy); color: #fff; padding: 18px 20px; border-bottom: 3px solid var(--orange); }
+    .brand { display: flex; justify-content: space-between; align-items: center; max-width: 720px; margin: 0 auto; }
+    .brand-title { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
+    .brand-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .status-dot { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #cbd5e1; background: rgba(255,255,255,0.08); padding: 5px 10px; border-radius: 6px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+    .nav-bar { background: #1e293b; padding: 8px 16px; position: sticky; top: 0; z-index: 90; }
+    .nav-inner { display: flex; gap: 8px; max-width: 720px; margin: 0 auto; }
+    .tab { flex: 1; padding: 11px 14px; border: 1px solid transparent; border-radius: 6px; font-weight: 700; font-size: 13px; letter-spacing: 0.3px; text-transform: uppercase; background: transparent; color: #94a3b8; cursor: pointer; }
+    .tab.active { background: var(--surface); color: var(--navy); border-color: var(--border); }
+    .container { padding: 20px 16px; max-width: 720px; margin: 0 auto; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .kpi-val { font-size: 20px; font-weight: 800; color: var(--navy); }
+    .kpi-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 600; margin-top: 2px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .panel.editing { border: 2px solid var(--orange); }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .panel-title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--navy); margin: 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 500px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--slate); margin-bottom: 5px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; margin-bottom: 12px; background: #fff; color: var(--text); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--navy); }
+    .addr-wrap { position: relative; }
+    .addr-list { position: absolute; left: 0; right: 0; top: 100%; margin-top: -10px; background: #fff; border: 1px solid #94a3b8; border-radius: 6px; box-shadow: 0 10px 25px rgba(15,23,42,0.15); z-index: 150; max-height: 210px; overflow-y: auto; }
+    .addr-item { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .addr-item:last-child { border-bottom: none; }
+    .addr-item:hover { background: #f1f5f9; }
+    .addr-sub { font-size: 11px; color: var(--muted); display: block; }
+    .search-box { margin-bottom: 12px; }
+    .search-box input { margin-bottom: 0; background: var(--surface); border-color: var(--border); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px 16px; border: none; border-radius: 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; text-decoration: none; cursor: pointer; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid #cbd5e1; }
+    .btn-upload { background: #f1f5f9; color: var(--navy); border: 1px dashed #94a3b8; padding: 14px; font-size: 13px; margin-top: 4px; }
+    .btn-sm { width: auto; padding: 6px 12px; font-size: 11px; }
+    .btn-danger { background: transparent; color: #94a3b8; width: auto; padding: 6px 10px; font-size: 11px; }
+    .filters { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; }
+    .filter-btn { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--slate); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .filter-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--navy); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+    .card.urgence { border-left-color: #dc2626; }
+    .card.fait { border-left-color: #16a34a; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .tag { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; background: #f1f5f9; color: var(--slate); }
+    .tag.urg { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .client-name { font-size: 16px; font-weight: 700; margin: 4px 0; color: var(--navy); }
+    .meta { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .note { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-size: 13px; margin-top: 10px; }
+    .note-terrain { background: #fffbeb; border-color: #fde68a; }
+    .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+    .card-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .photos { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .photo-wrap { position: relative; width: 78px; height: 78px; }
+    .photo-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; }
+    .photo-del { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: #dc2626; color: #fff; border: 2px solid #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.9); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+    .modal img { max-width: 100%; max-height: 85vh; border-radius: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div>
+      <div class="brand-title">Express Étanchéité Maçonnerie</div>
+      <div class="brand-sub">Portail de Coordination Bureau / Chantier</div>
+    </div>
+    <div class="status-dot"><span class="dot"></span> Prêt</div>
+  </div>
+</header>
+
+<div class="nav-bar">
+  <div class="nav-inner">
+    <button class="tab active" id="tab-bureau" onclick="switchView('bureau')">Espace Bureau</button>
+    <button class="tab" id="tab-terrain" onclick="switchView('terrain')">Espace Chantier</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-val" id="kpi-total">0</div><div class="kpi-lbl">Dossiers</div></div>
+    <div class="kpi"><div class="kpi-val" id="kpi-urg" style="color:#dc2626;">0</div><div class="kpi-lbl">Urgences</div></div>
+    <div class="kpi"><div class="kpi-val" id="kpi-devis" style="color:#d97706;">0</div><div class="kpi-lbl">À suivre</div></div>
+  </div>
+
+  <div class="search-box">
+    <input type="text" id="recherche" oninput="afficher()" placeholder="Rechercher un client, une ville ou une adresse...">
+  </div>
+
+  <div id="view-bureau">
+    <div class="panel" id="form-panel">
+      <div class="panel-header" onclick="toggleForm()">
+        <h2 class="panel-title" id="form-title">Nouveau dossier d'intervention</h2>
+        <span id="toggle-icon" style="font-size:12px;font-weight:700;color:var(--muted);">Réduire</span>
+      </div>
+      <div id="form-body" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+        <input type="hidden" id="edit-id" value="">
+        <div class="grid-2">
+          <div>
+            <label>Client / Syndic</label>
+            <input type="text" id="client" placeholder="Nom du client ou copropriété">
+          </div>
+          <div>
+            <label>Téléphone</label>
+            <input type="tel" id="tel" placeholder="06 00 00 00 00">
+          </div>
+        </div>
+        <div class="addr-wrap">
+          <label>Adresse du chantier (propositions réelles)</label>
+          <input type="text" id="adresse" autocomplete="off" oninput="chercherAdresse(this.value)" placeholder="Ex: 26 rue Goud...">
+          <div id="addr-suggestions" class="addr-list hidden"></div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Nature des travaux</label>
+            <select id="type">
+              <option value="Urgence Fuite">Urgence Fuite / Infiltration</option>
+              <option value="Étanchéité Terrasse">Étanchéité Terrasse / Toiture</option>
+              <option value="Maçonnerie">Maçonnerie Générale</option>
+              <option value="Isolation RGE">Isolation Thermique RGE</option>
+            </select>
+          </div>
+          <div>
+            <label>Date et heure de visite</label>
+            <input type="datetime-local" id="date">
+          </div>
+        </div>
+        <label>Consignes bureau (accès, digicode, contexte)</label>
+        <textarea id="noteBureau" rows="2" placeholder="Informations utiles pour la visite terrain..."></textarea>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" id="btn-submit" onclick="enregistrerRdv()">Enregistrer le dossier</button>
+          <button class="btn btn-outline hidden" id="btn-cancel" style="width:auto;" onclick="annulerEdit()">Annuler</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" onclick="filtrer('Tous', this)">Tous</button>
+      <button class="filter-btn" onclick="filtrer('À faire', this)">À faire</button>
+      <button class="filter-btn" onclick="filtrer('Devis à envoyer', this)">Devis à envoyer</button>
+      <button class="filter-btn" onclick="filtrer('Travaux en plus', this)">Travaux en plus</button>
+      <button class="filter-btn" onclick="filtrer('Visite faite', this)">Terminés</button>
+    </div>
+
+    <div id="liste-bureau"></div>
+  </div>
+
+  <div id="view-terrain" class="hidden">
+    <div id="liste-terrain"></div>
+  </div>
+</div>
+
+<div id="photo-modal" class="modal hidden" onclick="this.classList.add('hidden')">
+  <img id="modal-img" src="">
+</div>
+<script>
+  const exemples = [
+    {
+      id: 1,
+      client: "M. Bernard — Infiltration Salon",
+      tel: "0612345678",
+      adresse: "15 Chemin des Oliviers 83640 Saint-Zacharie",
+      type: "Urgence Fuite",
+      date: "2026-12-28T09:30",
+      noteBureau: "Infiltration sous terrasse accessible 35m². Contacter le gardien à l'arrivée.",
+      statut: "À faire",
+      noteTerrain: "",
+      photos: []
+    },
+    {
+      id: 2,
+      client: "Syndic Résidence Les Pins",
+      tel: "0442001122",
+      adresse: "42 Boulevard Jean Jaurès 13400 Aubagne",
+      type: "Étanchéité Terrasse",
+      date: "2026-12-28T14:00",
+      noteBureau: "Relevé de cotes pour réfection solins et acrotères Bâtiment B.",
+      statut: "Devis à envoyer",
+      noteTerrain: "Prévoir 18 ml de solin aluminium + nacelle articulée.",
+      photos: []
+    }
+  ];
+
+  let rdvs = JSON.parse(localStorage.getItem('eem_pro_rdvs')) || exemples;
+  let filtreActuel = 'Tous';
+  let timerAdresse = null;
+
+  function sauvegarder() {
+    localStorage.setItem('eem_pro_rdvs', JSON.stringify(rdvs));
+    afficher();
+  }
+
+  function chercherAdresse(val) {
+    clearTimeout(timerAdresse);
+    const box = document.getElementById('addr-suggestions');
+    if (val.trim().length < 3) { box.classList.add('hidden'); return; }
+    timerAdresse = setTimeout(() => {
+      const url = 'https://' + 'api-adresse.data.gouv.fr/search/?q=' + encodeURIComponent(val) + '&limit=5';
+      fetch(url)
+        .then(res => res.json())
+        .then(data => {
+          if (!data.features || !data.features.length) { box.classList.add('hidden'); return; }
+          box.innerHTML = '';
+          data.features.forEach(f => {
+            const item = document.createElement('div');
+            item.className = 'addr-item';
+            item.innerHTML = '<strong>' + f.properties.name + '</strong><span class="addr-sub">' + f.properties.postcode + ' ' + f.properties.city + '</span>';
+            item.onclick = () => {
+              document.getElementById('adresse').value = f.properties.label;
+              box.classList.add('hidden');
+            };
+            box.appendChild(item);
+          });
+          box.classList.remove('hidden');
+        }).catch(() => box.classList.add('hidden'));
+    }, 250);
+  }
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.addr-wrap')) document.getElementById('addr-suggestions').classList.add('hidden');
+  });
+
+  function toggleForm(forceOpen) {
+    const body = document.getElementById('form-body');
+    const icon = document.getElementById('toggle-icon');
+    if (forceOpen === true) body.classList.remove('hidden');
+    else body.classList.toggle('hidden');
+    icon.textContent = body.classList.contains('hidden') ? 'Afficher' : 'Réduire';
+  }
+
+  function switchView(vue) {
+    document.getElementById('view-bureau').classList.toggle('hidden', vue !== 'bureau');
+    document.getElementById('view-terrain').classList.toggle('hidden', vue !== 'terrain');
+    document.getElementById('tab-bureau').classList.toggle('active', vue === 'bureau');
+    document.getElementById('tab-terrain').classList.toggle('active', vue === 'terrain');
+  }
+
+  function filtrer(statut, btn) {
+    filtreActuel = statut;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    afficher();
+  }
+
+  function modifierRdv(id) {
+    const r = rdvs.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('edit-id').value = r.id;
+    document.getElementById('client').value = r.client;
+    document.getElementById('tel').value = r.tel || '';
+    document.getElementById('adresse').value = r.adresse;
+    document.getElementById('type').value = r.type;
+    document.getElementById('date').value = r.date !== 'Non planifié' ? r.date : '';
+    document.getElementById('noteBureau').value = r.noteBureau || '';
+    document.getElementById('form-title').textContent = 'Modifier le dossier : ' + r.client;
+    document.getElementById('btn-submit').textContent = 'Mettre à jour';
+    document.getElementById('btn-submit').className = 'btn btn-orange';
+    document.getElementById('btn-cancel').classList.remove('hidden');
+    document.getElementById('form-panel').classList.add('editing');
+    toggleForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function annulerEdit() {
+    document.getElementById('edit-id').value = '';
+    document.getElementById('client').value = '';
+    document.getElementById('tel').value = '';
+    document.getElementById('adresse').value = '';
+    document.getElementById('date').value = '';
+    document.getElementById('noteBureau').value = '';
+    document.getElementById('form-title').textContent = "Nouveau dossier d'intervention";
+    document.getElementById('btn-submit').textContent = 'Enregistrer le dossier';
+    document.getElementById('btn-submit').className = 'btn btn-primary';
+    document.getElementById('btn-cancel').classList.add('hidden');
+    document.getElementById('form-panel').classList.remove('editing');
+  }
+
+  function enregistrerRdv() {
+    const client = document.getElementById('client').value.trim();
+    const adresse = document.getElementById('adresse').value.trim();
+    if (!client || !adresse) return alert("Veuillez renseigner le client et l'adresse.");
+    const editId = document.getElementById('edit-id').value;
+
+    if (editId) {
+      const r = rdvs.find(x => x.id === Number(editId));
+      if (r) {
+        r.client = client;
+        r.tel = document.getElementById('tel').value.trim();
+        r.adresse = adresse;
+        r.type = document.getElementById('type').value;
+        r.date = document.getElementById('date').value || "Non planifié";
+        r.noteBureau = document.getElementById('noteBureau').value.trim();
+      }
+      annulerEdit();
+    } else {
+      rdvs.unshift({
+        id: Date.now(),
+        client,
+        tel: document.getElementById('tel').value.trim(),
+        adresse,
+        type: document.getElementById('type').value,
+        date: document.getElementById('date').value || "Non planifié",
+        noteBureau: document.getElementById('noteBureau').value.trim(),
+        statut: "À faire",
+        noteTerrain: "",
+        photos: []
+      });
+      annulerEdit();
+    }
+    sauvegarder();
+  }
+  function changerStatut(id, s) {
+    const r = rdvs.find(x => x.id === id);
+    if (r) { r.statut = s; sauvegarder(); }
+  }
+
+  function majNoteTerrain(id, t) {
+    const r = rdvs.find(x => x.id === id);
+    if (r) { r.noteTerrain = t; localStorage.setItem('eem_pro_rdvs', JSON.stringify(rdvs)); }
+  }
+
+  function ajouterPhoto(id, input) {
+    const files = Array.from(input.files);
+    if (!files.length) return;
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 900;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const r = rdvs.find(x => x.id === id);
+          if (r) { r.photos.push(canvas.toDataURL('image/jpeg', 0.75)); sauvegarder(); }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    input.value = '';
+  }
+
+  function supprimerPhoto(id, idx) {
+    const r = rdvs.find(x => x.id === id);
+    if (r) { r.photos.splice(idx, 1); sauvegarder(); }
+  }
+
+  function voirPhoto(src) {
+    document.getElementById('modal-img').src = src;
+    document.getElementById('photo-modal').classList.remove('hidden');
+  }
+
+  function supprimer(id) {
+    if (confirm("Supprimer définitivement ce dossier ?")) {
+      rdvs = rdvs.filter(x => x.id !== id);
+      sauvegarder();
+    }
+  }
+
+    function lienGPS(adresse) {
+  const q = encodeURIComponent(adresse);
+  return 'https://maps.apple.com/?daddr=' + q;
+}
+
+
+  function renderPhotos(r) {
+    return r.photos.map((p, idx) =>
+      '<div class="photo-wrap">' +
+        '<img src="' + p + '" onclick="voirPhoto(\'' + p + '\')">' +
+        '<button class="photo-del" onclick="supprimerPhoto(' + r.id + ',' + idx + ')">×</button>' +
+      '</div>'
+    ).join('');
+  }
+
+  function afficher() {
+    const q = (document.getElementById('recherche').value || '').toLowerCase();
+    document.getElementById('kpi-total').textContent = rdvs.length;
+    document.getElementById('kpi-urg').textContent = rdvs.filter(x => x.type.includes('Urgence') && x.statut !== 'Visite faite').length;
+    document.getElementById('kpi-devis').textContent = rdvs.filter(x => x.statut === 'Devis à envoyer' || x.statut === 'Travaux en plus').length;
+
+    const lb = document.getElementById('liste-bureau');
+    const lt = document.getElementById('liste-terrain');
+    lb.innerHTML = ''; lt.innerHTML = '';
+
+    const correspond = r => !q || r.client.toLowerCase().includes(q) || r.adresse.toLowerCase().includes(q) || r.type.toLowerCase().includes(q);
+    const listeBureau = rdvs.filter(r => (filtreActuel === 'Tous' || r.statut === filtreActuel) && correspond(r));
+    const listeTerrain = rdvs.filter(correspond);
+
+    listeBureau.forEach(r => {
+      const d = r.date.replace('T', ' — ');
+      const uClass = r.type.includes('Urgence') ? 'urgence' : '';
+      const fClass = r.statut === 'Visite faite' ? 'fait' : '';
+
+      const divB = document.createElement('div');
+      divB.className = 'card ' + uClass + ' ' + fClass;
+      divB.innerHTML =
+        '<div class="card-top">' +
+          '<span class="tag ' + (r.type.includes('Urgence') ? 'urg' : '') + '">' + r.type + '</span>' +
+          '<select style="width:auto;margin:0;padding:4px 8px;font-size:12px;font-weight:600;" onchange="changerStatut(' + r.id + ', this.value)">' +
+            '<option value="À faire"' + (r.statut==='À faire'?' selected':'') + '>À faire</option>' +
+            '<option value="Visite faite"' + (r.statut==='Visite faite'?' selected':'') + '>Visite faite</option>' +
+            '<option value="Devis à envoyer"' + (r.statut==='Devis à envoyer'?' selected':'') + '>Devis à envoyer</option>' +
+            '<option value="Travaux en plus"' + (r.statut==='Travaux en plus'?' selected':'') + '>Travaux en plus</option>' +
+          '</select>' +
+        '</div>' +
+        '<div class="client-name">' + r.client + '</div>' +
+        '<div class="meta">Date : ' + d + '<br>Adresse : ' + r.adresse + (r.tel ? ' | Tél : ' + r.tel : '') + '</div>' +
+        (r.noteBureau ? '<div class="note"><strong>Consignes bureau :</strong> ' + r.noteBureau + '</div>' : '') +
+        (r.noteTerrain ? '<div class="note note-terrain"><strong>Retour chantier :</strong> ' + r.noteTerrain + '</div>' : '') +
+        '<div class="photos">' + renderPhotos(r) + '</div>' +
+        '<div class="card-footer">' +
+          '<button class="btn btn-outline btn-sm" onclick="modifierRdv(' + r.id + ')">Modifier</button>' +
+          '<button class="btn btn-danger" onclick="supprimer(' + r.id + ')">Supprimer</button>' +
+        '</div>';
+      lb.appendChild(divB);
+    });
+
+    listeTerrain.forEach(r => {
+      const d = r.date.replace('T', ' — ');
+      const uClass = r.type.includes('Urgence') ? 'urgence' : '';
+      const fClass = r.statut === 'Visite faite' ? 'fait' : '';
+
+      const divT = document.createElement('div');
+      divT.className = 'card ' + uClass + ' ' + fClass;
+      divT.innerHTML =
+        '<div class="card-top">' +
+          '<span class="tag ' + (r.type.includes('Urgence') ? 'urg' : '') + '">' + r.type + '</span>' +
+          '<span class="meta" style="font-weight:700;">' + d + '</span>' +
+        '</div>' +
+        '<div class="client-name">' + r.client + '</div>' +
+        '<div class="meta">' + r.adresse + '</div>' +
+        '<div class="actions-row">' +
+          '<a href="' + lienGPS(r.adresse) + '" class="btn btn-primary">Itinéraire GPS</a>' +
+          (r.tel ? '<a href="tel:' + r.tel + '" class="btn btn-outline">Appeler</a>' : '<div></div>') +
+        '</div>' +
+        (r.noteBureau ? '<div class="note"><strong>Consignes bureau :</strong> ' + r.noteBureau + '</div>' : '') +
+        '<label style="margin-top:12px;">Avancement du dossier</label>' +
+        '<select onchange="changerStatut(' + r.id + ', this.value)">' +
+          '<option value="À faire"' + (r.statut==='À faire'?' selected':'') + '>À faire</option>' +
+          '<option value="Visite faite"' + (r.statut==='Visite faite'?' selected':'') + '>Visite faite</option>' +
+          '<option value="Devis à envoyer"' + (r.statut==='Devis à envoyer'?' selected':'') + '>Devis à envoyer</option>' +
+          '<option value="Travaux en plus"' + (r.statut==='Travaux en plus'?' selected':'') + '>Travaux supplémentaires détectés</option>' +
+        '</select>' +
+        '<label>Compte-rendu technique / Métrés</label>' +
+        '<textarea rows="2" oninput="majNoteTerrain(' + r.id + ', this.value)" placeholder="Saisir ou dicter les mesures et observations...">' + r.noteTerrain + '</textarea>' +
+        '<label>Photos du chantier</label>' +
+        '<input type="file" id="file-' + r.id + '" accept="image/*" multiple style="display:none;" onchange="ajouterPhoto(' + r.id + ', this)">' +
+        '<button type="button" class="btn btn-upload" onclick="document.getElementById(\'file-' + r.id + '\').click()">+ Ajouter ou prendre des photos</button>' +
+        '<div class="photos">' + renderPhotos(r) + '</div>';
+      lt.appendChild(divT);
+    });
+  }
+
+  afficher();
+</script>
+</body>
+</html>
